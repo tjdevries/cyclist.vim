@@ -1,0 +1,29 @@
+Execute (Cycle forward and backward through option sets):
+  call cyclist#add_listchar_option_set('limited', {
+        \ 'eol': 'a', 'tab': '>>', 'space': '', 'trail': '.',
+        \ 'extends': '<', 'precedes': '>', 'conceal': '|', 'nbsp': '_',
+        \ })
+  call cyclist#add_listchar_option_set('busy', {
+        \ 'eol': 'b', 'tab': '>-', 'space': '_', 'trail': '-',
+        \ 'extends': '+', 'precedes': '-', 'conceal': ':', 'nbsp': 'x',
+        \ })
+
+  silent call cyclist#activate_listchars('limited')
+  let limited_lc = &listchars
+  Assert stridx(limited_lc, 'eol:a') >= 0
+  Assert stridx(limited_lc, 'space:') < 0
+
+  silent call cyclist#next_listchar()
+  Assert stridx(&listchars, 'eol:b') >= 0
+  Assert stridx(&listchars, 'space:_') >= 0
+
+  silent call cyclist#prev_listchar()
+  AssertEqual limited_lc, &listchars
+
+Execute (Updating a single option key refreshes cached listchars):
+  silent call cyclist#set_eol('limited', 'Z')
+  Assert stridx(&listchars, 'eol:Z') >= 0
+  silent call cyclist#set_space('limited', '.')
+  Assert stridx(&listchars, 'space:.') >= 0
+  silent call cyclist#set_space('limited', '')
+  Assert stridx(&listchars, 'space:') < 0
